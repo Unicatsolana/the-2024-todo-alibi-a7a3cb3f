@@ -1,22 +1,38 @@
 #!/usr/bin/env python3
-"""Write the one-line entry for The 2024 TODO Alibi to entry.txt."""
-import os
+"""Write the final one-line excuse to entry.txt.
+
+Bounty: The 2024 TODO Alibi. The gate wants one UTF-8 line of
+1-200 characters in entry.txt, so this script checks the entry
+before it writes anything.
+"""
+
 import sys
+from pathlib import Path
 
 ENTRY = "It says 'fix later,' and I have followed that instruction perfectly since 2024. It is the only order from past me I have never disobeyed."
 
 
-def main() -> int:
-    assert 1 <= len(ENTRY) <= 200, f"entry length {len(ENTRY)} outside 1-200"
-    assert "\n" not in ENTRY and "\r" not in ENTRY, "entry must be one line"
-    out_dir = sys.argv[1] if len(sys.argv) > 1 else "/output"
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(ENTRY + "\n")
+# Gate check: 1-200 characters, exactly one line, no edge spaces.
+# A failed check raises before entry.txt is touched.
+def check(text):
+    if not 1 <= len(text) <= 200:
+        raise ValueError(f"entry must be 1-200 characters, got {len(text)}")
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must be one line")
+    if text != text.strip():
+        raise ValueError("entry must not have leading or trailing spaces")
+
+
+def main():
+    check(ENTRY)
+    out_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("/output")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    target = out_dir / "entry.txt"
+    target.write_text(ENTRY + "\n", encoding="utf-8")
     print(ENTRY)
-    return 0
+    print(f"{len(ENTRY)} characters")
+    print(f"wrote {target}")
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()
